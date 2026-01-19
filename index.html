@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sega Emulator App</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+
+<style>
+body {
+    background:#000;
+    color:#0f0;
+    font-family:Arial;
+    text-align:center;
+    margin:0;
+}
+#game {
+    width:100%;
+    height:100vh;
+}
+input {
+    position:fixed;
+    bottom:10px;
+    left:50%;
+    transform:translateX(-50%);
+}
+</style>
+</head>
+
+<body>
+
+<div id="game"></div>
+<input type="file" id="rom" accept=".bin,.gen,.md">
+
+<script src="https://cdn.emulatorjs.org/emulator.js"></script>
+
+<script>
+// تسجيل Service Worker
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+}
+
+document.getElementById("rom").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => startEmu(reader.result);
+    reader.readAsArrayBuffer(file);
+});
+
+function startEmu(romData) {
+    EJS_player = "#game";
+    EJS_core = "segaMD";
+    EJS_gameData = romData;
+    EJS_pathtodata = "https://cdn.emulatorjs.org/data/";
+    EJS_startOnLoaded = true;
+    EJS_onGameStart = setupAudio;
+    EmulatorJS();
+}
+
+function setupAudio() {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+    const fm = ctx.createBiquadFilter();
+    fm.type = "lowshelf";
+    fm.detune.value = -400; // FM -4 درجات
+
+    const psg = ctx.createBiquadFilter();
+    psg.type = "highshelf";
+    psg.detune.value = -700; // PSG -7 درجات
+
+    fm.connect(psg);
+    psg.connect(ctx.destination);
+}
+</script>
+
+</body>
+</html>
